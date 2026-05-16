@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>提示词优化器 Pro</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>提示词优化器 <span class="badge">Pro</span></h1>
+      <div class="quota">
+        <span id="quotaCount">--</span> / <span id="quotaMax">5</span> 次
+      </div>
+    </header>
+
+    <main>
+      <div class="tabs">
+        <button class="tab active" data-mode="optimize">优化</button>
+        <button class="tab" data-mode="system">系统提示词</button>
+        <button class="tab" data-mode="iterate">迭代</button>
+      </div>
+
+      <textarea id="inputPrompt" placeholder="输入你的提示词...&#10;例如：帮我写一篇关于气候变化的文章" rows="5"></textarea>
+
+      <div id="iterateOptions" class="hidden">
+        <input type="text" id="iterateRequirements" placeholder="改进需求，例如：更专业、更简洁">
+      </div>
+
+      <div class="model-row">
+        <select id="modelSelect">
+          <option value="openai">OpenAI</option>
+          <option value="deepseek">DeepSeek (推荐)</option>
+          <option value="siliconflow">SiliconFlow</option>
+          <option value="gemini">Gemini</option>
+          <option value="anthropic">Claude</option>
+          <option value="custom">自定义 API</option>
+        </select>
+        <button id="optimizeBtn" class="btn-primary">优化</button>
+      </div>
+
+      <div id="resultArea" class="hidden">
+        <div class="result-header">
+          <span>优化结果</span>
+          <div>
+            <button id="copyBtn" class="btn-icon" title="复制">📋</button>
+            <button id="retryBtn" class="btn-icon" title="重试">🔄</button>
+          </div>
+        </div>
+        <div id="resultContent"></div>
+      </div>
+
+      <div id="loadingArea" class="hidden">
+        <div class="spinner"></div>
+        <span>优化中...</span>
+      </div>
+
+      <div id="errorArea" class="hidden"></div>
+    </main>
+
+    <footer>
+      <a href="#" id="upgradeLink">升级 Pro · 无限次数</a>
+      <a href="#" id="optionsLink">设置 API Key</a>
+    </footer>
+  </div>
+  <script src="lib/storage.js"></script>
+  <script src="lib/optimizer.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

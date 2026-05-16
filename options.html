@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>设置 — 提示词优化器 Pro</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-size: 14px;
+      color: #1a1a2e;
+      background: #f8f9fa;
+      padding: 24px;
+      max-width: 560px;
+      margin: 0 auto;
+    }
+    h1 { font-size: 20px; margin-bottom: 8px; }
+    .subtitle { color: #888; font-size: 13px; margin-bottom: 24px; }
+    .section {
+      background: #fff;
+      border: 1px solid #e0e0e0;
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .section h2 { font-size: 15px; margin-bottom: 12px; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12px; color: #666; margin-bottom: 4px; }
+    .field input {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-size: 13px;
+      font-family: monospace;
+    }
+    .field input:focus { outline: none; border-color: #667eea; }
+    .field input[type="password"] { -webkit-text-security: disc; }
+    .hint { font-size: 11px; color: #999; margin-top: 4px; }
+    .btn-save {
+      padding: 8px 24px;
+      background: #667eea;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .btn-save:hover { opacity: 0.9; }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #333;
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 20px;
+      font-size: 13px;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .toast.show { opacity: 1; }
+    .pro-section {
+      background: linear-gradient(135deg, #667eea15, #764ba215);
+      border: 1px solid #667eea30;
+    }
+    .pro-section h2 { color: #667eea; }
+    .quota-info {
+      font-size: 12px;
+      color: #666;
+      margin-top: 8px;
+      padding: 8px;
+      background: #f0f0f0;
+      border-radius: 6px;
+    }
+  </style>
+</head>
+<body>
+  <h1>⚙️ 设置</h1>
+  <p class="subtitle">配置 API Key 后即可使用。密钥仅保存在本地浏览器。</p>
+
+  <div class="section pro-section">
+    <h2>🔑 Pro 许可证</h2>
+    <div class="field">
+      <label>许可证密钥</label>
+      <input type="text" id="licenseKey" placeholder="PO-XXXX-XXXX-XXXX">
+      <div class="hint">购买后获得，解锁无限次数。联系客服获取。</div>
+    </div>
+    <button class="btn-save" id="saveLicense">激活 Pro</button>
+    <div class="quota-info" id="quotaInfo"></div>
+  </div>
+
+  <div class="section">
+    <h2>🔌 API 密钥</h2>
+
+    <div class="field">
+      <label>DeepSeek API Key（推荐，便宜好用）</label>
+      <input type="password" id="apiKey_deepseek" placeholder="sk-...">
+      <div class="hint"><a href="https://platform.deepseek.com" target="_blank">获取 DeepSeek Key</a> · 约 ¥1/百万 token</div>
+    </div>
+
+    <div class="field">
+      <label>OpenAI API Key</label>
+      <input type="password" id="apiKey_openai" placeholder="sk-...">
+    </div>
+
+    <div class="field">
+      <label>SiliconFlow API Key（国产，免费额度）</label>
+      <input type="password" id="apiKey_siliconflow" placeholder="sk-...">
+      <div class="hint"><a href="https://siliconflow.cn" target="_blank">获取 SiliconFlow Key</a> · 新人免费额度</div>
+    </div>
+
+    <div class="field">
+      <label>Gemini API Key（谷歌，免费额度）</label>
+      <input type="password" id="apiKey_gemini" placeholder="AIza...">
+    </div>
+
+    <div class="field">
+      <label>Claude API Key</label>
+      <input type="password" id="apiKey_anthropic" placeholder="sk-ant-...">
+    </div>
+
+    <button class="btn-save" id="saveKeys">保存密钥</button>
+  </div>
+
+  <div class="section">
+    <h2>🔧 自定义 API</h2>
+    <div class="field">
+      <label>API 地址</label>
+      <input type="text" id="customEndpoint" placeholder="https://your-api.com/v1/chat/completions">
+    </div>
+    <div class="field">
+      <label>模型名称</label>
+      <input type="text" id="customModel" placeholder="your-model-name">
+    </div>
+    <div class="field">
+      <label>API Key</label>
+      <input type="password" id="apiKey_custom" placeholder="your-key">
+    </div>
+    <button class="btn-save" id="saveCustom">保存自定义配置</button>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // 加载已保存的值
+    (async () => {
+      const data = await chrome.storage.local.get([
+        'apiKey_openai', 'apiKey_deepseek', 'apiKey_siliconflow',
+        'apiKey_gemini', 'apiKey_anthropic', 'apiKey_custom',
+        'customEndpoint', 'customModel', 'proLicense',
+        'quotaDate', 'quotaUsed', 'quotaMax'
+      ]);
+
+      ['openai', 'deepseek', 'siliconflow', 'gemini', 'anthropic', 'custom'].forEach(p => {
+        const el = document.getElementById(`apiKey_${p}`);
+        if (el && data[`apiKey_${p}`]) el.value = data[`apiKey_${p}`];
+      });
+
+      if (data.customEndpoint) document.getElementById('customEndpoint').value = data.customEndpoint;
+      if (data.customModel) document.getElementById('customModel').value = data.customModel;
+      if (data.proLicense) document.getElementById('licenseKey').value = data.proLicense;
+
+      const today = new Date().toDateString();
+      const used = data.quotaDate === today ? (data.quotaUsed || 0) : 0;
+      const max = data.proLicense ? '∞' : (data.quotaMax || 5);
+      document.getElementById('quotaInfo').textContent =
+        data.proLicense
+          ? '✅ Pro 已激活 · 无限次数'
+          : `📊 今日已用：${used} / ${max} 次`;
+    })();
+
+    function toast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2000);
+    }
+
+    document.getElementById('saveKeys').addEventListener('click', async () => {
+      const keys = {};
+      ['openai', 'deepseek', 'siliconflow', 'gemini', 'anthropic'].forEach(p => {
+        const val = document.getElementById(`apiKey_${p}`).value.trim();
+        if (val) keys[`apiKey_${p}`] = val;
+      });
+      await chrome.storage.local.set(keys);
+      toast('API 密钥已保存 ✅');
+    });
+
+    document.getElementById('saveCustom').addEventListener('click', async () => {
+      await chrome.storage.local.set({
+        customEndpoint: document.getElementById('customEndpoint').value.trim(),
+        customModel: document.getElementById('customModel').value.trim(),
+        apiKey_custom: document.getElementById('apiKey_custom').value.trim()
+      });
+      toast('自定义配置已保存 ✅');
+    });
+
+    document.getElementById('saveLicense').addEventListener('click', async () => {
+      const key = document.getElementById('licenseKey').value.trim();
+      if (!key) return toast('请输入许可证密钥');
+      if (/^PO-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(key)) {
+        await chrome.storage.local.set({ proLicense: key, quotaMax: Infinity });
+        document.getElementById('quotaInfo').textContent = '✅ Pro 已激活 · 无限次数';
+        toast('Pro 激活成功！🎉');
+      } else {
+        toast('无效的许可证格式');
+      }
+    });
+  </script>
+</body>
+</html>
